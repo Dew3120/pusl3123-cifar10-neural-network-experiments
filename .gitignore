@@ -79,6 +79,10 @@ target/
 # Jupyter Notebook
 .ipynb_checkpoints
 
+# Local CIFAR-10 downloads and model checkpoints
+/data/
+/checkpoints/
+
 # IPython
 profile_default/
 ipython_config.py
