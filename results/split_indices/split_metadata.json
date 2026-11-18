@@ -1,0 +1,12 @@
+{
+  "dataset": "CIFAR-10",
+  "source_partition": "official training",
+  "split_seed": 3123,
+  "training_count": 45000,
+  "validation_count": 5000,
+  "files_in_hash_order": [
+    "train_indices.npy",
+    "validation_indices.npy"
+  ],
+  "split_sha256": "042473da3d90966439bab8b15c112085018c8399184aa3f452450c29e47ff0f9"
+}
