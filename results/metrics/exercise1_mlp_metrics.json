@@ -1,0 +1,32 @@
+[
+  {
+    "run_id": "e1_mlp_seed42_c65f2f10",
+    "seed": 42,
+    "split_sha256": "042473da3d90966439bab8b15c112085018c8399184aa3f452450c29e47ff0f9",
+    "selected_epoch": 7,
+    "clean_train_loss": 0.8789629641956753,
+    "clean_train_accuracy": 0.6965111111111111,
+    "test_loss": 1.3414850849151612,
+    "test_accuracy": 0.546
+  },
+  {
+    "run_id": "e1_mlp_seed43_bf58c79a",
+    "seed": 43,
+    "split_sha256": "042473da3d90966439bab8b15c112085018c8399184aa3f452450c29e47ff0f9",
+    "selected_epoch": 7,
+    "clean_train_loss": 0.8849645135243733,
+    "clean_train_accuracy": 0.6945555555555556,
+    "test_loss": 1.3244206867218018,
+    "test_accuracy": 0.5414
+  },
+  {
+    "run_id": "e1_mlp_seed44_194d6224",
+    "seed": 44,
+    "split_sha256": "042473da3d90966439bab8b15c112085018c8399184aa3f452450c29e47ff0f9",
+    "selected_epoch": 6,
+    "clean_train_loss": 0.9669505636956957,
+    "clean_train_accuracy": 0.6627111111111111,
+    "test_loss": 1.342567377090454,
+    "test_accuracy": 0.5325
+  }
+]
