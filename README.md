@@ -44,3 +44,24 @@ Expected: Python 3.11.x, no broken requirements, the pinned PyTorch and torchvis
 ## Independent setup check
 
 One teammate should follow this README from a fresh clone and a new environment. If `pusl3123-cifar10` already exists, use `pusl3123-cifar10-verify` for the environment and kernel name, with a distinct display name. Share the tested commit SHA (`git rev-parse --short HEAD`), Python and package versions, CPU or GPU, `pip check`, tensor-test result, and whether the kernel console opened. Do not share full personal paths or commit the test environment. This checks installation only; notebook reproduction is a separate check once the notebooks exist.
+
+## Exercise 1: Reproducing the MLP results
+
+**Regenerate the reported figure and table.** Open `exercise1_mlp.ipynb`
+from the repository root and keep all training and evaluation launch flags
+set to `False`. Run the two code cells under **MLP loss curves and results**,
+in order. They read the three saved histories in
+`results/histories/exercise1/` and `results/metrics/exercise1_mlp_metrics.json`.
+They do not train a model or access the test set.
+
+**Retrain from scratch.** Use a separate working copy. Run the notebook
+setup cells, then launch seeds 42, 43, and 44 individually for 40 epochs.
+Set each launch flag back to `False` after its run finishes. Record the run
+IDs printed when each history and checkpoint is saved. Checkpoint files
+are generated locally and are not tracked in Git.
+
+To evaluate the fresh checkpoints, replace `selected_run_ids` in the final
+evaluation cell with those three IDs in seed order and choose a new metrics
+filename. To plot or tabulate those fresh results, point the reporting cells
+to that new file and use new output filenames. Keep the archived results
+separate. Fresh training may produce different numbers across environments.
