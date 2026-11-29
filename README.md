@@ -65,3 +65,102 @@ evaluation cell with those three IDs in seed order and choose a new metrics
 filename. To plot or tabulate those fresh results, point the reporting cells
 to that new file and use new output filenames. Keep the archived results
 separate. Fresh training may produce different numbers across environments.
+
+## Exercise 2: Reproducing the MLP and CNN comparison
+
+**Inspect the reported results without running a model.** In the extracted
+submission folder or on `main`,
+`results/metrics/exercise2_comparison_metrics.json` contains the six
+selected-checkpoint scores, including clean-training and official test
+accuracy. Match each `run_id` to its epoch history in
+`results/histories/exercise2/` and its code snapshot in
+`results/sources/exercise2/`. The reported loss curves are saved in
+`results/figures/exercise2_comparison_loss_curves.png`. For each model, the
+report gives the mean accuracy and sample standard deviation across the
+three seeds. The checkpoint weights and dataset are not tracked.
+
+**Default notebook behaviour.** With the saved switches off, **Restart
+Kernel and Run All** defines the workflow and checks for saved reporting
+inputs. It does not download data, train, evaluate the test set, or
+regenerate the table and plot. A fresh copy without results reports
+`Reporting inputs not available`.
+
+### Train and evaluate in a separate working copy
+
+1. Create a separate working copy at the exact training revision. Choose
+   the route that matches what you received.
+
+   **From the source ZIP (no GitHub access needed):** Extract the ZIP, then
+   open Anaconda Prompt in the folder containing this README and the
+   included `e2-reproduction.bundle`. The bundle supplies the Git history
+   used by the notebook's source checks. Clone it into a new sibling
+   directory; do not run training from the extracted archive.
+
+   ```bat
+   git clone --branch e2/controlled-comparison e2-reproduction.bundle ../pusl3123-e2-reproduction
+   cd ../pusl3123-e2-reproduction
+   git switch --detach e3fb63bf65a5e48e8392d897302ba634826a04cc
+   git rev-parse HEAD
+   ```
+
+   **From an existing Git clone:** Use a detached worktree instead.
+
+   ```bat
+   git worktree add --detach ../pusl3123-e2-reproduction e3fb63bf65a5e48e8392d897302ba634826a04cc
+   cd ../pusl3123-e2-reproduction
+   git rev-parse HEAD
+   ```
+
+   In either case, confirm that HEAD is the full revision shown above.
+   This checkout contains no archived Exercise 2 metrics, histories, or
+   weights, so it can keep all new outputs separate.
+
+2. Use the reference CUDA environment from **Team setup**, skipping its
+   GitHub clone step. An initial dependency or CIFAR-10 download may
+   still need internet access. Activate the environment and copy an
+   existing `data/cifar-10-batches-py/` directory into this working copy,
+   or prepare the dataset once from its root:
+
+   ```bat
+   conda activate pusl3123-cifar10
+   python -c "from torchvision.datasets import CIFAR10; CIFAR10(root='data', train=True, download=True)"
+   jupyter lab
+   ```
+
+   If you copied the dataset, skip the download command but still run
+   `jupyter lab` from the working copy's root. Open `exercise2_mlp_vs_cnn.ipynb`,
+   select the project kernel and choose **Restart Kernel and Run All**.
+   Leave the saved switches off. Open **New Console for Notebook** from
+   the notebook's right-click menu. Run the commands below in that
+   attached console, not in a new saved notebook cell.
+
+3. Launch each of the six model-seed pairs separately. Start with this
+   example, then repeat it for MLP seeds 43 and 44 and CNN seeds 42, 43,
+   and 44 by changing the model and seed. Wait for `verified` before
+   starting the next pair, and record each new run ID. If a run fails,
+   inspect the error and its failure record before retrying.
+
+   ```python
+   revision = "e3fb63bf65a5e48e8392d897302ba634826a04cc"
+   result = launch_e2_training(revision, "MLP", 42, "cuda:0")
+   print(result["status"], result["run_id"])
+   ```
+
+4. After all six runs are verified, collect the IDs from this working copy's
+   histories and evaluate the restored checkpoints once. This is the only
+   step that scores the official test set; it does not retrain any model.
+
+   ```python
+   from pathlib import Path
+
+   run_ids = sorted(path.stem for path in Path("results/histories/exercise2").glob("*.json"))
+   assert len(run_ids) == 6, "Use exactly the six new verified run IDs."
+   print(evaluate_e2_comparison(run_ids, device="cuda:0"))
+   ```
+
+   The evaluation checks the six model-seed pairs and their checkpoints
+   before scoring. The metrics JSON, histories, source snapshots and
+   checkpoint files are written inside the new working copy, with the
+   same relative paths as the archive. The evaluator refuses to overwrite
+   an existing metrics file. Keep these outputs separate from `main`.
+   Fresh runs can differ from the archived scores on another environment.
