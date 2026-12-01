@@ -164,3 +164,56 @@ regenerate the table and plot. A fresh copy without results reports
    same relative paths as the archive. The evaluator refuses to overwrite
    an existing metrics file. Keep these outputs separate from `main`.
    Fresh runs can differ from the archived scores on another environment.
+
+## Exercise 3: Reproducing the regularisation comparison
+
+### Check the saved results without retraining
+
+From the extracted source ZIP folder, run:
+
+```powershell
+python scripts/report_exercise3.py results/metrics/exercise3_comparison_metrics.json
+```
+
+The mean official test accuracies are 75.74% for the baseline, 75.34%
+for dropout, and 75.57% for augmentation. This command reads saved scores
+only. For all nine runs and the same-seed comparisons, open
+`results/metrics/exercise3_comparison_results.csv`.
+
+### Train and evaluate in a separate working copy
+
+From the extracted ZIP folder, clone the supplied Git bundle into a new
+folder. This does not require access to the private GitHub repository.
+
+```powershell
+git clone --branch e3/regularisation e3-reproduction.bundle ../pusl3123-e3-reproduction
+cd ../pusl3123-e3-reproduction
+git switch --detach 116a1f670ba4d2d4f0f8293bab9202aed48bfe94
+```
+
+Use the reference CUDA environment from **Team setup**, skipping the GitHub
+clone step. Copy the existing `data/cifar-10-batches-py/` directory into this
+working copy, or download CIFAR-10 from its root:
+
+```powershell
+python -c "from torchvision.datasets import CIFAR10; CIFAR10(root='data', train=True, download=True)"
+jupyter lab
+```
+
+Open `exercise3_regularisation.ipynb` with the project kernel. With all
+switches off, select **Restart Kernel and Run All**. Then open **New Console
+for Notebook** and launch each configuration (`baseline`, `dropout`, and
+`augmentation`) at seeds 42, 43, and 44. Run one pair at a time:
+
+```python
+revision = "116a1f670ba4d2d4f0f8293bab9202aed48bfe94"
+result = launch_e3_training(revision, "baseline", 42, "cuda:0")
+print(result["status"], result["run_id"])
+```
+
+Wait for `verified` and record each new run ID. After all nine pairs are
+verified, pass the list of those nine IDs to
+`evaluate_e3_comparison(run_ids, device="cuda:0")` in the same console.
+This evaluates the selected checkpoints without retraining. Keep new
+outputs in this working copy, separate from the archived results.
+Fresh scores may differ across environments.
