@@ -1,0 +1,10 @@
+CNN setup,Seed,Selected epoch,Clean train (%),Official test (%),Train–test gap (pp),Test change vs. baseline (pp)
+baseline,42,39,83.88,76.37,7.51,0.00
+baseline,43,40,83.63,75.30,8.33,0.00
+baseline,44,37,83.28,75.55,7.73,0.00
+dropout,42,36,78.56,75.58,2.98,-0.79
+dropout,43,37,78.12,75.08,3.04,-0.22
+dropout,44,37,78.13,75.36,2.77,-0.19
+augmentation,42,38,79.56,75.99,3.57,-0.38
+augmentation,43,39,78.41,75.16,3.25,-0.14
+augmentation,44,40,79.02,75.56,3.46,0.01
