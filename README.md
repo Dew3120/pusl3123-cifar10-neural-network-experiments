@@ -54,6 +54,11 @@ in order. They read the three saved histories in
 `results/histories/exercise1/` and `results/metrics/exercise1_mlp_metrics.json`.
 They do not train a model or access the test set.
 
+**Do not use Run All just to review the results.** The notebook includes
+a one-epoch development check that runs even when the final training
+switches are off. To regenerate the figure and table without training,
+run only the two cells under **MLP loss curves and results**.
+
 **Retrain from scratch.** Use a separate working copy. Run the notebook
 setup cells, then launch seeds 42, 43, and 44 individually for 40 epochs.
 Set each launch flag back to `False` after its run finishes. Record the run
