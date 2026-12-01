@@ -43,21 +43,20 @@ Expected: Python 3.11.x, no broken requirements, the pinned PyTorch and torchvis
 
 ## Independent setup check
 
-One teammate should follow this README from a fresh clone and a new environment. If `pusl3123-cifar10` already exists, use `pusl3123-cifar10-verify` for the environment and kernel name, with a distinct display name. Share the tested commit SHA (`git rev-parse --short HEAD`), Python and package versions, CPU or GPU, `pip check`, tensor-test result, and whether the kernel console opened. Do not share full personal paths or commit the test environment. This checks installation only; notebook reproduction is a separate check once the notebooks exist.
+One teammate should follow this README from a fresh clone and a new environment. If `pusl3123-cifar10` already exists, use `pusl3123-cifar10-verify` for the environment and kernel name, with a distinct display name. Share the tested commit SHA (`git rev-parse --short HEAD`), Python and package versions, CPU or GPU, `pip check`, tensor-test result, and whether the kernel console opened. Do not share full personal paths or commit the test environment. This check verifies installation only; see the exercise sections below for reproduction instructions.
 
 ## Exercise 1: Reproducing the MLP results
 
-**Regenerate the reported figure and table.** Open `exercise1_mlp.ipynb`
-from the repository root and keep all training and evaluation launch flags
-set to `False`. Run the two code cells under **MLP loss curves and results**,
-in order. They read the three saved histories in
-`results/histories/exercise1/` and `results/metrics/exercise1_mlp_metrics.json`.
-They do not train a model or access the test set.
+**Regenerate the reported figure and table without training.** Open
+`exercise1_mlp.ipynb` from the repository root. In a fresh kernel, run only
+the two code cells under **MLP loss curves and results**, in order. They use
+the three archived histories in `results/histories/exercise1/` and the
+scores in `results/metrics/exercise1_mlp_metrics.json`. No dataset,
+checkpoint weights or test evaluation is needed.
 
-**Do not use Run All just to review the results.** The notebook includes
-a one-epoch development check that runs even when the final training
-switches are off. To regenerate the figure and table without training,
-run only the two cells under **MLP loss curves and results**.
+**Do not use Run All for reporting.** The notebook guide distinguishes
+setup, development checks, and final runs. The one-epoch development pilot
+runs even when the final training switches are off.
 
 **Retrain from scratch.** Use a separate working copy. Run the notebook
 setup cells, then launch seeds 42, 43, and 44 individually for 40 epochs.
@@ -70,6 +69,12 @@ evaluation cell with those three IDs in seed order and choose a new metrics
 filename. To plot or tabulate those fresh results, point the reporting cells
 to that new file and use new output filenames. Keep the archived results
 separate. Fresh training may produce different numbers across environments.
+
+**Original run records.** The archived histories record the seeds, split
+fingerprint, per-epoch metrics and selected checkpoints. They do not record
+the exact Git revision or software environment used for those training runs.
+The current setup instructions describe how to run the notebook now, not a
+verified record of the original environment.
 
 ## Exercise 2: Reproducing the MLP and CNN comparison
 

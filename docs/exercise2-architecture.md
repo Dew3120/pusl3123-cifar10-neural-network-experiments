@@ -79,7 +79,7 @@ Convolutional parameters include filter weights and biases. Pooling, activation 
 
 ## 4. Comparison and Feature Learning
 
-The parameter calculations show a substantial difference between the two architectures. The MLP contains 1,707,274 trainable parameters, whereas the CNN contains 29,642. Therefore, the MLP has approximately 57.6 times more trainable parameters than the CNN.
+The MLP has 1,707,274 trainable parameters, about 57.6 times as many as the CNN's 29,642.
 
 The main architectural difference is how the models process image information. Although flattening preserves the original pixel values and their ordering, it removes the explicit two-dimensional spatial arrangement of the image. The MLP's fully connected layers do not explicitly exploit local relationships between neighbouring pixels or share weights across different image positions.
 
@@ -89,7 +89,7 @@ However, parameter counts alone do not establish which architecture is faster, u
 
 ## 5. Conclusion
 
-The MLP and CNN provide two different approaches to CIFAR-10 image classification. The MLP uses fully connected layers, whereas the CNN incorporates local feature extraction and shared convolutional weights. Their parameter counts highlight the differences in their architectures. Their actual performance will be assessed using the experimental results from Exercise 2.
+The MLP uses fully connected layers, while the CNN uses local filters and shared convolutional weights. For the completed accuracy and loss comparison, see the [Exercise 2 results](../README.md#exercise-2-reproducing-the-mlp-and-cnn-comparison).
 
 ## References and Sources
 
