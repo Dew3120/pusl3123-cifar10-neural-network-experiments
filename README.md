@@ -90,6 +90,20 @@ inputs. It does not download data, train, evaluate the test set, or
 regenerate the table and plot. A fresh copy without results reports
 `Reporting inputs not available`.
 
+### Regenerate the comparison table and loss plot
+
+From the extracted source ZIP folder, with the project dependencies
+installed, run:
+
+```powershell
+python scripts/report_exercise2.py e2-report-output
+```
+
+The script reads only the saved metrics and histories. It creates
+`exercise2_comparison_summary.csv` and `exercise2_comparison_loss_curves.png`
+in the new output folder. If that folder already exists, choose a new name.
+No dataset, checkpoints, training, or test evaluation is needed.
+
 ### Train and evaluate in a separate working copy
 
 1. Create a separate working copy at the exact training revision. Choose
