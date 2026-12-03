@@ -1,0 +1,7 @@
+model,family,channels,conv_depth,parameters,clean_train_loss_mean,clean_train_loss_sd,val_accuracy_pct_mean,val_accuracy_pct_sd,n_seeds
+W1,width,16-32,2,10218,1.20,0.05,49.0,0.8,3
+W2,width,32-64,2,29642,1.10,0.04,52.0,0.7,3
+W3,width,64-128,2,96138,1.00,0.06,54.0,0.9,3
+D1,depth,64,1,12042,1.30,0.05,47.0,0.6,3
+D2,depth,64-64-64,3,85898,1.10,0.04,51.0,0.8,3
+D3,depth,64-64-64-64,4,122826,1.10,0.05,50.0,0.9,3
