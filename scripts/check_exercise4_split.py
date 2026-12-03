@@ -15,6 +15,7 @@ EXPECTED_TRAIN_COUNT = 45_000
 EXPECTED_VAL_COUNT = 5_000
 EXPECTED_TOTAL_COUNT = EXPECTED_TRAIN_COUNT + EXPECTED_VAL_COUNT
 EXPECTED_CHANNEL_ORDER = ["R", "G", "B"]
+EXPECTED_HASH_FILES = ["train_indices.npy", "validation_indices.npy"]
 EXPECTED_FINGERPRINT = "042473da3d90966439bab8b15c112085018c8399184aa3f452450c29e47ff0f9"
 
 
@@ -34,19 +35,14 @@ def _is_real_number(value: object) -> bool:
 
 
 def compute_split_fingerprint(split_dir: Path, files_in_hash_order: object) -> str:
-    if not isinstance(files_in_hash_order, list) or len(files_in_hash_order) != 2:
+    if files_in_hash_order != EXPECTED_HASH_FILES:
         raise ValidationError(
             "files_in_hash_order",
-            "split_metadata.json must list exactly two files in 'files_in_hash_order'.",
-        )
-    if not all(isinstance(name, str) and name for name in files_in_hash_order):
-        raise ValidationError(
-            "files_in_hash_order",
-            "All entries in 'files_in_hash_order' must be non-empty file names.",
+            f"split_metadata.json 'files_in_hash_order' must be {EXPECTED_HASH_FILES}, got {files_in_hash_order!r}.",
         )
 
     concatenated_digests = bytearray()
-    for filename in files_in_hash_order:
+    for filename in EXPECTED_HASH_FILES:
         file_path = split_dir / filename
         if not file_path.is_file():
             raise ValidationError(
@@ -60,8 +56,8 @@ def compute_split_fingerprint(split_dir: Path, files_in_hash_order: object) -> s
 
 def verify_split_and_normalisation(split_dir: Path, norm_path: Path) -> dict[str, object]:
     meta_path = split_dir / "split_metadata.json"
-    train_path = split_dir / "train_indices.npy"
-    val_path = split_dir / "validation_indices.npy"
+    train_path = split_dir / EXPECTED_HASH_FILES[0]
+    val_path = split_dir / EXPECTED_HASH_FILES[1]
 
     for required_path in (meta_path, train_path, val_path, norm_path):
         if not required_path.is_file():
@@ -229,7 +225,51 @@ def run_self_test(split_dir: Path, norm_path: Path) -> None:
         else:
             raise RuntimeError("Self-test failed: deliberately overlapping indices were accepted.")
 
-    print("Self-test passed: both invalid inputs were rejected by the expected checks.")
+        # Case 3: Incorrect filenames in files_in_hash_order
+        bad_names_split = tmp_root / "bad_hash_filenames" / "split_indices"
+        shutil.copytree(split_dir, bad_names_split)
+        bad_names_norm = tmp_root / "bad_hash_filenames" / "normalisation_stats.json"
+        shutil.copy2(norm_path, bad_names_norm)
+
+        bad_names_meta_path = bad_names_split / "split_metadata.json"
+        bad_names_meta = json.loads(bad_names_meta_path.read_text(encoding="utf-8"))
+        bad_names_meta["files_in_hash_order"] = ["train_indices.npy", "split_metadata.json"]
+        bad_names_meta_path.write_text(json.dumps(bad_names_meta, indent=2), encoding="utf-8")
+
+        try:
+            verify_split_and_normalisation(bad_names_split, bad_names_norm)
+        except ValidationError as exc:
+            if exc.check_name != "files_in_hash_order":
+                raise RuntimeError(
+                    f"Self-test failed: incorrect filenames rejected by unexpected check '{exc.check_name}': {exc.message}"
+                ) from exc
+            print(f"Self-test [incorrect filenames]: REJECTED by check '{exc.check_name}' - {exc.message}")
+        else:
+            raise RuntimeError("Self-test failed: deliberately incorrect filenames were accepted.")
+
+        # Case 4: Reversed filename order in files_in_hash_order
+        bad_order_split = tmp_root / "bad_hash_order" / "split_indices"
+        shutil.copytree(split_dir, bad_order_split)
+        bad_order_norm = tmp_root / "bad_hash_order" / "normalisation_stats.json"
+        shutil.copy2(norm_path, bad_order_norm)
+
+        bad_order_meta_path = bad_order_split / "split_metadata.json"
+        bad_order_meta = json.loads(bad_order_meta_path.read_text(encoding="utf-8"))
+        bad_order_meta["files_in_hash_order"] = ["validation_indices.npy", "train_indices.npy"]
+        bad_order_meta_path.write_text(json.dumps(bad_order_meta, indent=2), encoding="utf-8")
+
+        try:
+            verify_split_and_normalisation(bad_order_split, bad_order_norm)
+        except ValidationError as exc:
+            if exc.check_name != "files_in_hash_order":
+                raise RuntimeError(
+                    f"Self-test failed: wrong filename order rejected by unexpected check '{exc.check_name}': {exc.message}"
+                ) from exc
+            print(f"Self-test [wrong filename order]: REJECTED by check '{exc.check_name}' - {exc.message}")
+        else:
+            raise RuntimeError("Self-test failed: deliberately reversed filename order was accepted.")
+
+    print("Self-test passed: all invalid inputs were rejected by the expected checks.")
 
 
 def main() -> int:
