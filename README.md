@@ -241,3 +241,57 @@ verified, pass the list of those nine IDs to
 This evaluates the selected checkpoints without retraining. Keep new
 outputs in this working copy, separate from the archived results.
 Fresh scores may differ across environments.
+
+## Exercise 4: Reproducing the width and depth comparison
+
+### Regenerate the archived figures
+
+From the extracted source ZIP folder, activate the project environment and run:
+
+```powershell
+python scripts/plot_exercise4_results.py results/metrics/exercise4_summary.csv e4-regenerated-figures
+```
+
+The output folder must not already exist. This reads the archived summary CSV
+and creates two PNGs without loading CIFAR-10, training, or accessing GitHub.
+The summary is based on 18 runs: six CNN variants at seeds 42, 43 and 44.
+Individual run histories and source records are in `results/histories/exercise4/`
+and `results/sources/exercise4/`. Reported accuracy is validation accuracy, not
+test accuracy.
+
+### Reproduce training in a separate working copy
+
+From the extracted ZIP folder, clone the supplied bundle and check out the exact
+revision used for the reported runs. This does not require private GitHub access.
+
+```powershell
+git clone --branch e4/width-depth e4-reproduction.bundle ../pusl3123-e4-reproduction
+cd ../pusl3123-e4-reproduction
+git switch --detach 4bf5a774d02b5ee1dfa92585e221e7d4af5a4561
+```
+
+Use the reference CUDA environment from **Team setup**, skipping the GitHub
+clone step. The bundle includes the saved split and RGB normalisation metadata,
+but not CIFAR-10. Copy the existing `data/cifar-10-batches-py/` directory into
+this working copy, or download CIFAR-10 from its root:
+
+```powershell
+python -c "from torchvision.datasets import CIFAR10; CIFAR10(root='data', train=True, download=True)"
+jupyter lab
+```
+
+Open `exercise4_width_depth.ipynb` with the project kernel. Leave the optional
+loader check off and select **Restart Kernel and Run All**. This defines the
+workflow but does not launch training. Open **New Console for Notebook** and run
+one model and seed at a time without editing the notebook:
+
+```python
+revision = "4bf5a774d02b5ee1dfa92585e221e7d4af5a4561"
+result = launch_e4_training(revision, "W1", 42, device="cuda:0")
+print(result["status"], result["run_id"])
+```
+
+Repeat for models `W1`, `W2`, `W3`, `D1`, `D2`, and `D3` at seeds 42, 43, and 44.
+Record each new run ID after its status is `verified`. Keep the new histories,
+source records and checkpoints in this separate working copy. Do not replace the
+archived results or run an official test-set evaluation for Exercise 4.
